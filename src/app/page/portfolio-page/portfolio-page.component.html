@@ -87,7 +87,8 @@
 
           <h1 class="name">
             {{ profile.givenName }}
-            <span>{{ profile.surname }}</span>
+            <span class="name-line">{{ profile.surname }}</span>
+            <span class="sr-only"> {{ profile.familyName }}</span>
           </h1>
           <p class="role">{{ profile.role }}</p>
         </div>

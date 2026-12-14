@@ -13,9 +13,13 @@ describe('PortfolioPage', () => {
     const fixture = TestBed.createComponent(PortfolioPage);
     await fixture.whenStable();
 
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('Mohammad');
-    expect(text).toContain('Salim');
+    const root = fixture.nativeElement as HTMLElement;
+    const text = root.textContent ?? '';
+    const headings = root.querySelectorAll('h1');
+    expect(headings.length).toBe(1);
+    expect(headings[0]?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Mohammad Salim Soares Silva',
+    );
     expect(text).toContain('Sobre mim');
     expect(text).toContain('OportunyFam');
     expect(text).toContain('Alphacode');

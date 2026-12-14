@@ -48,8 +48,10 @@ export interface Certificate {
 
 export const PROFILE = {
   name: 'Mohammad Salim',
+  fullName: 'Mohammad Salim Soares Silva',
   givenName: 'Mohammad',
   surname: 'Salim',
+  familyName: 'Soares Silva',
   role: 'Desenvolvedor full stack e analista de dados',
   location: 'São Paulo, Brasil',
   lead: 'Desenvolvedor full stack focado em criar soluções web e mobile funcionais e escaláveis.',
