@@ -18,7 +18,7 @@ describe('LanguageService', () => {
     TestBed.flushEffects();
 
     expect(service.language()).toBe('pt');
-    expect(service.t('app.title')).toBe('Portfólio');
+    expect(service.t('app.title')).toBe('Mohammad Salim');
     expect(document.documentElement.lang).toBe('pt');
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('pt');
   });

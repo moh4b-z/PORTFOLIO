@@ -1,6 +1,6 @@
 export const pt = {
   app: {
-    title: 'Portfólio',
+    title: 'Mohammad Salim',
   },
   language: {
     label: 'Idioma',

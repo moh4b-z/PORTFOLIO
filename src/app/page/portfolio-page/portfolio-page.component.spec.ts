@@ -1,0 +1,43 @@
+import { TestBed } from '@angular/core/testing';
+import { PortfolioPage } from './portfolio-page.component';
+
+describe('PortfolioPage', () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    await TestBed.configureTestingModule({
+      imports: [PortfolioPage],
+    }).compileComponents();
+  });
+
+  it('mostra nome, seções e projetos do perfil', async () => {
+    const fixture = TestBed.createComponent(PortfolioPage);
+    await fixture.whenStable();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Mohammad');
+    expect(text).toContain('Salim');
+    expect(text).toContain('Sobre mim');
+    expect(text).toContain('OportunyFam');
+    expect(text).toContain('Alphacode');
+    expect(text).toContain('SENAI Jandira');
+  });
+
+  it('não monta a cena 3D', async () => {
+    const fixture = TestBed.createComponent(PortfolioPage);
+    await fixture.whenStable();
+
+    const scene = (fixture.nativeElement as HTMLElement).querySelector('app-timeline-scene');
+    expect(scene).toBeNull();
+  });
+
+  it('não mostra o bloco de criar algo', async () => {
+    const fixture = TestBed.createComponent(PortfolioPage);
+    await fixture.whenStable();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const text = root.textContent ?? '';
+    expect(text).not.toContain('Vamos criar');
+    expect(root.querySelector('form')).toBeNull();
+    expect(root.querySelector('#contato')).toBeNull();
+  });
+});

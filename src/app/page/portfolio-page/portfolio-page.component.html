@@ -1,0 +1,269 @@
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+
+<div class="stage">
+  <header class="site-header">
+    <a class="logo" href="#inicio" (click)="closeMenu()">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <path
+            d="M5 5 L19 19 M19 5 L5 19"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          />
+        </svg>
+      </span>
+      Salim
+    </a>
+
+    <button
+      type="button"
+      class="menu-button"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="site-nav"
+    >
+      <span class="sr-only">{{ menuOpen() ? 'Fechar menu' : 'Abrir menu' }}</span>
+      <span class="menu-icon" [class.is-open]="menuOpen()" aria-hidden="true"></span>
+    </button>
+
+    <nav id="site-nav" class="nav" [class.is-open]="menuOpen()" aria-label="Seções">
+      @for (item of profile.nav; track item.id) {
+        <a
+          [href]="'#' + item.id"
+          [class.is-active]="activeSection() === item.id"
+          [attr.aria-current]="activeSection() === item.id ? 'true' : null"
+          (click)="closeMenu()"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <a class="pill pill-compact" href="#trabalho" (click)="closeMenu()">
+      Ver trabalho
+      <span class="pill-icon" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="14" height="14">
+          <path
+            d="M3 8h10M9 4l4 4-4 4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </span>
+    </a>
+  </header>
+
+  <main id="conteudo">
+    <section class="band band-hero" id="inicio" data-section="inicio">
+      <div class="hero-body">
+        <ul class="socials">
+          @for (social of profile.socials; track social.href) {
+            <li>
+              <a [href]="social.href" target="_blank" rel="noopener noreferrer">
+                {{ social.short }}
+                <span class="sr-only">{{ social.label }}, abre em nova aba</span>
+              </a>
+            </li>
+          }
+        </ul>
+
+        <div class="hero-main">
+          <div class="hero-top">
+            <div class="portrait" aria-hidden="true">
+              <span class="portrait-mark">MS</span>
+              <span class="seal">SP</span>
+            </div>
+            <div class="hero-copy">
+              <p class="kicker">{{ profile.location }}</p>
+              <p class="lead">{{ profile.lead }}</p>
+              <p class="stack">{{ profile.stack }}</p>
+            </div>
+          </div>
+
+          <h1 class="name">
+            {{ profile.givenName }}
+            <span>{{ profile.surname }}</span>
+          </h1>
+          <p class="role">{{ profile.role }}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-khaki" id="sobre" data-section="sobre">
+      <div class="about-layout">
+        <h2 class="display about-title">Sobre mim</h2>
+        @for (block of profile.about; track block.index) {
+          @if (block.index === '03') {
+            <div class="about-panel" aria-hidden="true">
+              <span>MS</span>
+              <small>São Paulo</small>
+            </div>
+          }
+          <article class="about-block" [attr.data-index]="block.index">
+            <p class="index">{{ block.index }}</p>
+            <h3>{{ block.title }}</h3>
+            <p>{{ block.text }}</p>
+            @if (block.index === '03') {
+              <a class="pill pill-inverse" href="#trajetoria">
+                Me conheça
+                <span class="pill-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="14" height="14">
+                    <path
+                      d="M3 8h10M9 4l4 4-4 4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              </a>
+            }
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="band band-navy" id="trabalho" data-section="trabalho">
+      <p class="kicker">Trabalho</p>
+      <h2 class="display">Projetos</h2>
+      <p class="section-lead">Estudo, TCC e times do SENAI e do SESI.</p>
+      <div class="cards">
+        @for (project of profile.projects; track project.name) {
+          <article class="card">
+            <p class="card-year">{{ project.year }}</p>
+            <h3>{{ project.name }}</h3>
+            <p>{{ project.text }}</p>
+            <ul class="tags">
+              @for (tag of project.tags; track tag) {
+                <li>{{ tag }}</li>
+              }
+            </ul>
+            @if (project.href) {
+              <a class="text-link" [href]="project.href" target="_blank" rel="noopener noreferrer">
+                Ver repositório
+                <span class="sr-only">, abre em nova aba</span>
+              </a>
+            }
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="band band-khaki" id="servicos" data-section="servicos">
+      <p class="kicker">Serviços</p>
+      <h2 class="display">O que eu faço</h2>
+      <div class="service-grid">
+        @for (service of profile.services; track service.title) {
+          <article class="service">
+            <h3>{{ service.title }}</h3>
+            <p>{{ service.text }}</p>
+          </article>
+        }
+      </div>
+      <ul class="chips">
+        @for (skill of profile.skills; track skill) {
+          <li>{{ skill }}</li>
+        }
+      </ul>
+      <ul class="certs">
+        @for (item of profile.certificates; track item.title) {
+          <li>
+            <strong>{{ item.title }}</strong>
+            <span>{{ item.issuer }} · {{ item.year }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="band band-plum" id="trajetoria" data-section="trajetoria">
+      <div class="path-head">
+        <p class="kicker">Trajetória</p>
+        <h2 class="display">
+          Construído
+          <br />
+          na prática
+        </h2>
+      </div>
+      <ol class="mosaic">
+        @for (item of profile.milestones; track item.year) {
+          <li [class]="'stone stone-' + item.tone">
+            <p class="year">{{ item.year }}</p>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.text }}</p>
+          </li>
+        }
+        <li class="stone stone-mark" aria-hidden="true">
+          <span>MS</span>
+          <small>Barueri</small>
+        </li>
+      </ol>
+    </section>
+
+    <section class="closer">
+      <div class="closer-card">
+        <h2 class="display">Vamos tirar ideias do papel</h2>
+        <a class="pill" [href]="profile.linkedin" target="_blank" rel="noopener noreferrer">
+          Falar agora
+          <span class="sr-only">, abre em nova aba</span>
+          <span class="pill-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="14" height="14">
+              <path
+                d="M3 8h10M9 4l4 4-4 4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-grid">
+      <div>
+        <p class="foot-brand">Salim</p>
+        <p>{{ profile.role }}</p>
+        <p>{{ profile.languages }}</p>
+      </div>
+      <div>
+        <p class="foot-label">Mapa</p>
+        <ul>
+          @for (item of profile.nav; track item.id) {
+            <li>
+              <a [href]="'#' + item.id">{{ item.label }}</a>
+            </li>
+          }
+          <li><a href="#trajetoria">Trajetória</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-label">Redes</p>
+        <ul>
+          @for (social of profile.socials; track social.href) {
+            <li>
+              <a [href]="social.href" target="_blank" rel="noopener noreferrer">
+                {{ social.label }}
+                <span class="sr-only">, abre em nova aba</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bar">
+      <p>© 2026 {{ profile.name }}</p>
+      <p>{{ profile.location }}</p>
+    </div>
+  </footer>
+</div>
