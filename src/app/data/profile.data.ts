@@ -1,7 +1,8 @@
 /**
- * Texto do portfólio, a partir do que está público no LinkedIn.
- * Quando tiver foto, e-mail ou mais projetos, o ajuste fica neste arquivo.
+ * Texto do portfólio. O currículo em PDF atualiza esta cópia;
+ * o arquivo para download fica em resume.data.ts.
  */
+import { RESUME_SECTION } from './resume.data';
 
 export interface NavItem {
   id: string;
@@ -12,6 +13,7 @@ export interface SocialLink {
   label: string;
   short: string;
   href: string;
+  mark: 'linkedin' | 'github';
 }
 
 export interface AboutBlock {
@@ -44,6 +46,14 @@ export interface Certificate {
   title: string;
   issuer: string;
   year: string;
+  detail: string;
+}
+
+export interface Publication {
+  title: string;
+  venue: string;
+  year: string;
+  text: string;
 }
 
 export const PROFILE = {
@@ -52,10 +62,13 @@ export const PROFILE = {
   givenName: 'Mohammad',
   surname: 'Salim',
   familyName: 'Soares Silva',
-  role: 'Desenvolvedor full stack e analista de dados',
+  role: 'Desenvolvedor full stack e graduando em análise de dados',
   location: 'São Paulo, Brasil',
-  lead: 'Desenvolvedor full stack focado em criar soluções web e mobile funcionais e escaláveis.',
-  stack: 'PHP · TypeScript · Kotlin · Node.js · SQL · Azure · AWS',
+  email: 'mohammadsalim10000@gmail.com',
+  phone: '11 96977-5971',
+  phoneHref: 'tel:+5511969775971',
+  lead: 'Sustento aplicações web e mobile de alto tráfego e sistemas com grande volume de dados.',
+  stack: 'PHP · TypeScript · Angular · MySQL · AWS · Azure · GCP',
   linkedin: 'https://www.linkedin.com/in/mohammad-salim-s-s/',
   github: 'https://github.com/moh4b-z',
   nav: [
@@ -63,34 +76,37 @@ export const PROFILE = {
     { id: 'sobre', label: 'Sobre' },
     { id: 'trabalho', label: 'Trabalho' },
     { id: 'servicos', label: 'Serviços' },
+    { id: RESUME_SECTION.id, label: RESUME_SECTION.navLabel },
   ] satisfies readonly NavItem[],
   socials: [
     {
       label: 'LinkedIn',
       short: 'In',
       href: 'https://www.linkedin.com/in/mohammad-salim-s-s/',
+      mark: 'linkedin',
     },
     {
       label: 'GitHub',
       short: 'Gh',
       href: 'https://github.com/moh4b-z',
+      mark: 'github',
     },
   ] satisfies readonly SocialLink[],
   about: [
     {
       index: '01',
       title: 'Quem eu sou',
-      text: 'Desenvolvedor full stack e analista de dados em São Paulo. Trabalho com PHP, TypeScript, Kotlin e Node.js, bancos SQL Server e MySQL, e com Azure DevOps e AWS.',
+      text: 'Desenvolvedor full stack em São Paulo e graduando em Inteligência e Análise de Dados no SENAI Santo Amaro. Trabalho com PHP, TypeScript, Angular, MySQL e nuvem na AWS, Azure e Google Cloud.',
     },
     {
       index: '02',
       title: 'Minha jornada',
-      text: 'No SESI Carapicuíba entrei na robótica da FIRST LEGO League e da Olimpíada Brasileira de Robótica, com C++ e sistemas embarcados. De 2024 a 2025 fiz o técnico em Desenvolvimento de Sistemas no SENAI Jandira. Em 2026 comecei o desenvolvimento de software na Alphacode IT Solutions, em Barueri, e o CST em Inteligência e Análise de Dados no SENAI Suíço-Brasileira.',
+      text: 'Desde janeiro de 2026 sou engenheiro de software estagiário na Alphacode. Atuo na Domino\'s, em aplicações de alto tráfego, e no AJFans, com tabelas grandes, crons e integrações. O técnico em Desenvolvimento de Sistemas no SENAI Jandira foi de 2024 a 2025.',
     },
     {
       index: '03',
       title: 'Como eu trabalho',
-      text: 'Gosto do sistema inteiro: requisito, arquitetura, interface, API, banco, teste e entrega. Uso Git, Scrum e Kanban. Teste e clareza no código fazem parte do produto.',
+      text: 'Da modelagem do banco até a interface. Otimizo consultas MySQL, organizo rotinas automatizadas e mantenho o sistema estável em produção.',
     },
   ] satisfies readonly AboutBlock[],
   milestones: [
@@ -115,7 +131,7 @@ export const PROFILE = {
     {
       year: '2026',
       title: 'O agora',
-      text: 'Alphacode IT Solutions e a graduação em análise de dados.',
+      text: 'Alphacode, como engenheiro de software estagiário, e a graduação em análise de dados no SENAI Santo Amaro.',
       tone: 'now',
     },
   ] satisfies readonly Milestone[],
@@ -166,59 +182,62 @@ export const PROFILE = {
   services: [
     {
       title: 'Web',
-      text: 'Interfaces com TypeScript, Angular, React e Next.js.',
+      text: 'Interfaces e sistemas em PHP, TypeScript, Angular e Next.js.',
     },
     {
       title: 'Mobile',
-      text: 'Aplicativos Android em Kotlin.',
+      text: 'Aplicativos Android em Kotlin e Jetpack Compose.',
     },
     {
       title: 'APIs e bancos',
-      text: 'Serviços em Node.js e PHP, MySQL e SQL Server, com teste automatizado.',
+      text: 'MySQL em grande volume, consultas avançadas e APIs.',
     },
     {
       title: 'Dados',
-      text: 'Modelo e leitura no Power BI, e experimentos em Python.',
+      text: 'Leitura e modelo no Power BI, e análise em Python.',
     },
   ] satisfies readonly ServiceItem[],
   skills: [
     'PHP',
     'TypeScript',
-    'Kotlin',
-    'Node.js',
-    'Angular',
-    'React',
-    'Next.js',
-    'MySQL',
-    'SQL Server',
-    'Azure DevOps',
-    'AWS',
-    'Power BI',
+    'JavaScript',
     'Python',
-    'Jest',
+    'Kotlin',
+    'Angular',
+    'Next.js',
+    'Jetpack Compose',
+    'MySQL',
+    'SQL',
+    'SQLite',
+    'Power BI',
+    'AWS',
+    'Azure',
+    'Google Cloud',
+    'Firebase',
     'Git',
   ],
   certificates: [
     {
-      title: 'Introdução à análise de dados com Power BI',
-      issuer: 'Fundação Bradesco',
+      title: 'Fundamentos de Computação em Nuvem (AWS re/Start)',
+      issuer: 'Escola da Nuvem',
       year: '2026',
+      detail: '300 horas',
     },
     {
-      title: 'Modelando dados no Power BI',
+      title: 'Trilha em Análise de Dados e Power BI',
       issuer: 'Fundação Bradesco',
       year: '2026',
-    },
-    {
-      title: 'Administrando banco de dados',
-      issuer: 'Fundação Bradesco',
-      year: '2026',
-    },
-    {
-      title: 'Introdução à programação orientada a objetos',
-      issuer: 'Fundação Bradesco',
-      year: '2026',
+      detail: '50 horas. Banco de dados, Power BI, modelagem e visualização.',
     },
   ] satisfies readonly Certificate[],
-  languages: 'Português nativo · espanhol profissional · inglês básico',
+  publications: [
+    {
+      title:
+        'Cientista de Dados e Pesquisa: Uma Análise Exploratória do Perfil Profissional e das Tendências do Mercado Global',
+      venue: 'VII CoBICET',
+      year: '2026',
+      text: 'Coautor. Análise de mais de 1.600 registros salariais e profissionais, de 2020 a 2023, com Python, Pandas, Matplotlib e Seaborn.',
+    },
+  ] satisfies readonly Publication[],
+  languages: 'Inglês básico',
 } as const;

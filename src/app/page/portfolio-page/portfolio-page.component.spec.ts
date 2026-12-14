@@ -24,6 +24,32 @@ describe('PortfolioPage', () => {
     expect(text).toContain('OportunyFam');
     expect(text).toContain('Alphacode');
     expect(text).toContain('SENAI Jandira');
+    expect(text).toContain('CoBICET');
+    expect(text).toContain('Escola da Nuvem');
+    expect(text).toContain('Tecnologias');
+    expect(text).toContain('Jetpack Compose');
+
+    const socials = root.querySelectorAll('.name-socials a');
+    expect(socials.length).toBe(2);
+    expect(socials[0]?.getAttribute('href')).toBe('https://www.linkedin.com/in/mohammad-salim-s-s/');
+    expect(socials[1]?.getAttribute('href')).toBe('https://github.com/moh4b-z');
+    socials.forEach((link) => {
+      expect(link.getAttribute('target')).toBe('_blank');
+    });
+
+    const icons = root.querySelectorAll('.tech-grid img');
+    expect(icons.length).toBe(20);
+    expect(icons[0]?.getAttribute('src')).toContain('devicon');
+
+    const download = root.querySelector('a[download]');
+    expect(download?.getAttribute('href')).toBe(
+      'curriculo/Curriculo-Mohammad-Salim-Soares-Silva.pdf',
+    );
+    expect(download?.getAttribute('download')).toBe(
+      'Curriculo-Mohammad-Salim-Soares-Silva.pdf',
+    );
+    expect(download?.textContent).toContain('Baixar currículo');
+    expect(root.querySelectorAll('a[download]').length).toBe(1);
   });
 
   it('não monta a cena 3D', async () => {

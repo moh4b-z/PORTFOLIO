@@ -1,9 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
+import { ResumeDownloadLink } from '../../components/resume-download/resume-download.directive';
 import { PROFILE } from '../../data/profile.data';
+import { RESUME, RESUME_SECTION } from '../../data/resume.data';
+import { TECHNOLOGIES, technologyIconSrc } from '../../data/technologies.data';
 
 @Component({
   selector: 'app-portfolio-page',
+  imports: [ResumeDownloadLink],
   templateUrl: './portfolio-page.component.html',
   styleUrl: './portfolio-page.component.css',
 })
@@ -13,6 +17,10 @@ export class PortfolioPage {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly profile = PROFILE;
+  protected readonly resume = RESUME;
+  protected readonly resumeSection = RESUME_SECTION;
+  protected readonly technologies = TECHNOLOGIES;
+  protected readonly technologyIcon = technologyIconSrc;
   protected readonly menuOpen = signal(false);
   protected readonly activeSection = signal('inicio');
 
@@ -30,30 +38,30 @@ export class PortfolioPage {
 
   private watchSections(): void {
     const view = this.document.defaultView;
-    if (!view || typeof view.IntersectionObserver !== 'function') {
+    if (!view) {
       return;
     }
 
     const nodes = this.host.nativeElement.querySelectorAll('[data-section]');
-    const observer = new view.IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        const target = visible?.target;
-        const id = target instanceof HTMLElement ? target.dataset['section'] : undefined;
-        if (id) {
-          this.activeSection.set(id);
+    const update = () => {
+      const probe = view.innerHeight * 0.32;
+      let current = '';
+      nodes.forEach((node: Element) => {
+        if (!(node instanceof HTMLElement)) {
+          return;
         }
-      },
-      { rootMargin: '-35% 0px -50% 0px', threshold: [0.2, 0.45] },
-    );
-
-    nodes.forEach((node: Element) => {
-      if (node instanceof HTMLElement) {
-        observer.observe(node);
+        const rect = node.getBoundingClientRect();
+        if (rect.top <= probe && rect.bottom > probe) {
+          current = node.dataset['section'] ?? current;
+        }
+      });
+      if (current) {
+        this.activeSection.set(current);
       }
-    });
-    this.destroyRef.onDestroy(() => observer.disconnect());
+    };
+
+    update();
+    view.addEventListener('scroll', update, { passive: true });
+    this.destroyRef.onDestroy(() => view.removeEventListener('scroll', update));
   }
 }
