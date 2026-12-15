@@ -56,8 +56,9 @@ describe('PortfolioPage', () => {
     const fixture = TestBed.createComponent(PortfolioPage);
     await fixture.whenStable();
 
-    const scene = (fixture.nativeElement as HTMLElement).querySelector('app-timeline-scene');
-    expect(scene).toBeNull();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('app-timeline-scene')).toBeNull();
+    expect(root.querySelectorAll('app-cloud-field').length).toBe(3);
   });
 
   it('não mostra o bloco de criar algo', async () => {

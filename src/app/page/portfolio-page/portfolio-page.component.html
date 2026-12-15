@@ -63,9 +63,8 @@
       <div class="hero-body">
         <div class="hero-main">
           <div class="hero-top">
-            <div class="portrait" aria-hidden="true">
-              <span class="portrait-mark">MS</span>
-              <span class="seal">SP</span>
+            <div class="portrait">
+              <app-cloud-field />
             </div>
             <div class="hero-copy">
               <p class="kicker">{{ profile.location }}</p>
@@ -116,9 +115,8 @@
         <h2 class="display about-title">Sobre mim</h2>
         @for (block of profile.about; track block.index) {
           @if (block.index === '03') {
-            <div class="about-panel" aria-hidden="true">
-              <span>MS</span>
-              <small>São Paulo</small>
+            <div class="about-panel">
+              <app-cloud-field />
             </div>
           }
           <article class="about-block" [attr.data-index]="block.index">
@@ -236,9 +234,8 @@
             <p>{{ item.text }}</p>
           </li>
         }
-        <li class="stone stone-mark" aria-hidden="true">
-          <span>MS</span>
-          <small>Barueri</small>
+        <li class="stone stone-mark">
+          <app-cloud-field />
         </li>
       </ol>
     </section>

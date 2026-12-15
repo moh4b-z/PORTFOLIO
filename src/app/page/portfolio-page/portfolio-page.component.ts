@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
+import { CloudField } from '../../components/cloud-field/cloud-field.component';
 import { ResumeDownloadLink } from '../../components/resume-download/resume-download.directive';
 import { PROFILE } from '../../data/profile.data';
 import { RESUME, RESUME_SECTION } from '../../data/resume.data';
@@ -7,7 +8,7 @@ import { TECHNOLOGIES, technologyIconSrc } from '../../data/technologies.data';
 
 @Component({
   selector: 'app-portfolio-page',
-  imports: [ResumeDownloadLink],
+  imports: [ResumeDownloadLink, CloudField],
   templateUrl: './portfolio-page.component.html',
   styleUrl: './portfolio-page.component.css',
 })
