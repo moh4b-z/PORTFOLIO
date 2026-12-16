@@ -7,6 +7,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
+import { CloudChargeMode } from '../../scene/cloud/cloud-charge';
 import { CloudColor } from '../../scene/cloud/cloud-color';
 import { CloudScene } from '../../scene/cloud-scene';
 
@@ -30,6 +31,11 @@ import { CloudScene } from '../../scene/cloud-scene';
 export class CloudField {
   /** Liga ou desliga o efeito de a nuvem se desmanchar no mouse. */
   readonly scatter = input(true);
+  /**
+   * off não carrega. touch exige o desmanche e o mouse na nuvem.
+   * auto escurece e solta raios sozinha.
+   */
+  readonly charge = input<CloudChargeMode>('off');
   /** Texto que entra com a cor e a borda da nuvem. Vazio não desenha nada. */
   readonly text = input('');
   /** Se o texto se desmancha no mouse. Independente das nuvens de fundo. */
@@ -67,6 +73,7 @@ export class CloudField {
         reducedMotion: reduced,
         color: new CloudColor(this.shade(), this.light()),
         scatter: this.scatter(),
+        charge: this.charge(),
         text: this.text(),
         textScatter: this.textScatter(),
       });

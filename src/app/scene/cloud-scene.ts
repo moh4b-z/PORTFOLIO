@@ -7,7 +7,9 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import { Cloud } from './cloud/cloud';
 import { CloudBody } from './cloud/cloud-body';
+import { CloudChargeMode } from './cloud/cloud-charge';
 import { CloudColor } from './cloud/cloud-color';
 import { CloudText } from './cloud/cloud-text';
 import { createClouds } from './cloud/create-clouds';
@@ -16,6 +18,7 @@ export type CloudSceneOptions = {
   reducedMotion?: boolean;
   color?: CloudColor;
   scatter?: boolean;
+  charge?: CloudChargeMode;
   text?: string;
   textScatter?: boolean;
 };
@@ -45,6 +48,7 @@ export class CloudScene {
     const build = createClouds(this.scene, {
       color,
       scatter: options.scatter ?? true,
+      charge: options.charge ?? 'off',
     });
     this.clouds = build.clouds;
     this.geometry = build.geometry;
@@ -99,6 +103,14 @@ export class CloudScene {
     }
   }
 
+  setCharge(mode: CloudChargeMode): void {
+    for (const cloud of this.clouds) {
+      if (cloud instanceof Cloud) {
+        cloud.setCharge(mode);
+      }
+    }
+  }
+
   setPointer(x: number, y: number): void {
     this.pointer = { x, y };
   }
@@ -133,13 +145,15 @@ export class CloudScene {
     for (const cloud of this.clouds) {
       cloud.sway(time, this.reducedMotion);
     }
-    if (this.reducedMotion) {
-      return;
+    if (!this.reducedMotion) {
+      this.aim();
+      for (const cloud of this.clouds) {
+        cloud.push(this.rayOrigin, this.rayDir, dt);
+        cloud.spring(dt);
+      }
     }
-    this.aim();
     for (const cloud of this.clouds) {
-      cloud.push(this.rayOrigin, this.rayDir, dt);
-      cloud.spring(dt);
+      cloud.charge(dt, this.reducedMotion);
     }
   }
 

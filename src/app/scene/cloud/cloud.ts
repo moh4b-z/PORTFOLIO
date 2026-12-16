@@ -1,7 +1,12 @@
-import { Mesh, ShaderMaterial, Vector3 } from 'three';
+import { Color, Mesh, ShaderMaterial, Vector3 } from 'three';
 import { CloudBody } from './cloud-body';
+import { CloudBolt } from './cloud-bolt';
+import { CloudCharge, CloudChargeMode } from './cloud-charge';
 import { CloudColor } from './cloud-color';
-import { CloudPuff, paintCloudShape } from './cloud-shape';
+import { CloudPuff } from './cloud-shape';
+
+const STORM_SHADE = new Color('#143864');
+const STORM_LIGHT = new Color('#6f9ec8');
 
 export type CloudBand = 'mid' | 'high' | 'low';
 
@@ -14,9 +19,14 @@ export type CloudPlacement = {
   phase: number;
 };
 
-/** Uma nuvem: forma, cor e o efeito opcional de se desmanchar. */
+/** Uma nuvem: forma, cor, desmanche opcional e carga. */
 export class Cloud implements CloudBody {
   private scatterEnabled: boolean;
+  private struck = false;
+  private readonly chargeState: CloudCharge;
+  private readonly bolts: CloudBolt[] = [];
+  private readonly restShade = new Color();
+  private readonly restLight = new Color();
   private readonly puffWorld = new Vector3();
 
   constructor(
@@ -25,12 +35,26 @@ export class Cloud implements CloudBody {
     private readonly puffs: CloudPuff[],
     private readonly placement: CloudPlacement,
     scatter = true,
+    charge: CloudChargeMode = 'off',
   ) {
     this.scatterEnabled = scatter;
+    this.chargeState = new CloudCharge(charge);
+    this.restShade.copy(this.material.uniforms['uShade'].value as Color);
+    this.restLight.copy(this.material.uniforms['uLight'].value as Color);
+  }
+
+  get chargeLevel(): number {
+    return this.chargeState.amount;
   }
 
   paint(color: CloudColor = CloudColor.standard): void {
-    paintCloudShape(this.material, color);
+    this.restShade.copy(color.shade);
+    this.restLight.copy(color.light);
+    this.applyChargeColor(this.chargeState.amount);
+  }
+
+  setCharge(mode: CloudChargeMode): void {
+    this.chargeState.setMode(mode);
   }
 
   setScatter(enabled: boolean): void {
@@ -58,6 +82,7 @@ export class Cloud implements CloudBody {
   }
 
   push(origin: Vector3, direction: Vector3, dt: number): void {
+    this.struck = false;
     if (!this.scatterEnabled || !this.mesh.visible || Math.abs(direction.z) < 0.0001) {
       return;
     }
@@ -78,7 +103,30 @@ export class Cloud implements CloudBody {
       const force = ((1 - dist / reach) * 28 * dt) / this.mesh.scale.x;
       puff.vx += (dx / dist) * force;
       puff.vy += (dy / dist) * force;
+      this.struck = true;
     }
+  }
+
+  charge(dt: number, frozen: boolean): void {
+    const step = this.chargeState.tick(dt, this.scatterEnabled, this.struck, frozen);
+    this.struck = false;
+    this.applyChargeColor(step.level);
+    if (step.strike && this.mesh.visible && this.bolts.length < 2) {
+      const puff = this.puffs[Math.floor(Math.random() * this.puffs.length)];
+      this.bolts.push(CloudBolt.spawn(this.mesh, puff.center.x, puff.center.y));
+    }
+    for (let index = this.bolts.length - 1; index >= 0; index -= 1) {
+      if (!this.bolts[index].tick(dt)) {
+        this.bolts.splice(index, 1);
+      }
+    }
+  }
+
+  private applyChargeColor(level: number): void {
+    const shade = this.material.uniforms['uShade'].value as Color;
+    const light = this.material.uniforms['uLight'].value as Color;
+    shade.copy(this.restShade).lerp(STORM_SHADE, level);
+    light.copy(this.restLight).lerp(STORM_LIGHT, level);
   }
 
   spring(dt: number): void {
@@ -94,6 +142,10 @@ export class Cloud implements CloudBody {
   }
 
   dispose(): void {
+    for (const bolt of this.bolts) {
+      bolt.dispose();
+    }
+    this.bolts.length = 0;
     this.material.dispose();
   }
 }

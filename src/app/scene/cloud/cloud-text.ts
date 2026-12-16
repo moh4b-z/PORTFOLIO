@@ -138,6 +138,8 @@ export class CloudText implements CloudBody {
     }
   }
 
+  charge(_dt: number, _frozen: boolean): void {}
+
   spring(dt: number): void {
     const drag = Math.exp(-7.2 * dt);
     for (const letter of this.letters) {
