@@ -1,4 +1,13 @@
-import { afterNextRender, Component, DestroyRef, ElementRef, inject, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  viewChild,
+} from '@angular/core';
+import { CloudColor } from '../../scene/cloud/cloud-color';
 import { CloudScene } from '../../scene/cloud-scene';
 
 @Component({
@@ -19,6 +28,12 @@ import { CloudScene } from '../../scene/cloud-scene';
   `,
 })
 export class CloudField {
+  /** Liga ou desliga o efeito de a nuvem se desmanchar no mouse. */
+  readonly scatter = input(true);
+  /** Sem valor, a nuvem usa o azul claro padrão. */
+  readonly shade = input(CloudColor.standard.shadeHex);
+  readonly light = input(CloudColor.standard.lightHex);
+
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
@@ -44,7 +59,11 @@ export class CloudField {
     const view = this.host.nativeElement.ownerDocument.defaultView;
     const reduced = view?.matchMedia('(prefers-reduced-motion: reduce)').matches ?? false;
     try {
-      this.scene = new CloudScene(this.canvas().nativeElement, reduced);
+      this.scene = new CloudScene(this.canvas().nativeElement, {
+        reducedMotion: reduced,
+        color: new CloudColor(this.shade(), this.light()),
+        scatter: this.scatter(),
+      });
     } catch {
       return;
     }
