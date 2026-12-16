@@ -267,8 +267,7 @@
   color: #003361;
 }
 
-.band-plum .display,
-.closer-card .display {
+.band-plum .display {
   color: #003361;
 }
 
@@ -678,22 +677,6 @@
 .tech-grid span {
   font-size: 0.78rem;
   font-weight: 600;
-}
-
-.closer {
-  padding: 2.4rem clamp(1.25rem, 4vw, 4.5rem);
-  background: #ffffff;
-  border-bottom: 1px solid #003361;
-}
-
-.closer-card {
-  display: grid;
-  justify-items: center;
-  gap: 1rem;
-  padding: 2rem 1rem;
-  border-radius: 0;
-  background: #ffffff;
-  text-align: center;
 }
 
 .foot {
