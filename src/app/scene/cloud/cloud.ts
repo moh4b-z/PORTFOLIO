@@ -1,4 +1,5 @@
 import { Mesh, ShaderMaterial, Vector3 } from 'three';
+import { CloudBody } from './cloud-body';
 import { CloudColor } from './cloud-color';
 import { CloudPuff, paintCloudShape } from './cloud-shape';
 
@@ -14,7 +15,7 @@ export type CloudPlacement = {
 };
 
 /** Uma nuvem: forma, cor e o efeito opcional de se desmanchar. */
-export class Cloud {
+export class Cloud implements CloudBody {
   private scatterEnabled: boolean;
   private readonly puffWorld = new Vector3();
 

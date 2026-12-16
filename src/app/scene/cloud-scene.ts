@@ -7,14 +7,17 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { Cloud } from './cloud/cloud';
+import { CloudBody } from './cloud/cloud-body';
 import { CloudColor } from './cloud/cloud-color';
+import { CloudText } from './cloud/cloud-text';
 import { createClouds } from './cloud/create-clouds';
 
 export type CloudSceneOptions = {
   reducedMotion?: boolean;
   color?: CloudColor;
   scatter?: boolean;
+  text?: string;
+  textScatter?: boolean;
 };
 
 /** Enquadra e anima as nuvens. A forma, a cor e o desmanche ficam em cada nuvem. */
@@ -23,7 +26,7 @@ export class CloudScene {
   private readonly camera = new PerspectiveCamera(35, 1, 0.1, 40);
   private readonly renderer: WebGLRenderer;
   private readonly geometry: PlaneGeometry;
-  private readonly clouds: Cloud[];
+  private readonly clouds: CloudBody[];
   private readonly rayOrigin = new Vector3();
   private readonly rayFar = new Vector3();
   private readonly rayDir = new Vector3();
@@ -38,12 +41,26 @@ export class CloudScene {
     this.renderer.setClearColor(new Color('#ffffff'));
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.camera.position.set(0, 0.12, 9);
+    const color = options.color ?? CloudColor.standard;
     const build = createClouds(this.scene, {
-      color: options.color ?? CloudColor.standard,
+      color,
       scatter: options.scatter ?? true,
     });
     this.clouds = build.clouds;
     this.geometry = build.geometry;
+    const text = this.readText(options.text ?? '', options.textScatter ?? true, color);
+    if (text) {
+      this.clouds.push(text);
+    }
+  }
+
+  /** O texto entra na mesma animação, mas um erro ao desenhá-lo não apaga as nuvens. */
+  private readText(text: string, scatter: boolean, color: CloudColor): CloudText | null {
+    try {
+      return CloudText.create(this.scene, text, scatter, color);
+    } catch {
+      return null;
+    }
   }
 
   resize(width: number, height: number): void {
@@ -75,6 +92,9 @@ export class CloudScene {
 
   setScatter(enabled: boolean): void {
     for (const cloud of this.clouds) {
+      if (cloud instanceof CloudText) {
+        continue;
+      }
       cloud.setScatter(enabled);
     }
   }

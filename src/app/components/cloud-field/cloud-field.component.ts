@@ -30,6 +30,10 @@ import { CloudScene } from '../../scene/cloud-scene';
 export class CloudField {
   /** Liga ou desliga o efeito de a nuvem se desmanchar no mouse. */
   readonly scatter = input(true);
+  /** Texto que entra com a cor e a borda da nuvem. Vazio não desenha nada. */
+  readonly text = input('');
+  /** Se o texto se desmancha no mouse. Independente das nuvens de fundo. */
+  readonly textScatter = input(true);
   /** Sem valor, a nuvem usa o azul claro padrão. */
   readonly shade = input(CloudColor.standard.shadeHex);
   readonly light = input(CloudColor.standard.lightHex);
@@ -63,6 +67,8 @@ export class CloudField {
         reducedMotion: reduced,
         color: new CloudColor(this.shade(), this.light()),
         scatter: this.scatter(),
+        text: this.text(),
+        textScatter: this.textScatter(),
       });
     } catch {
       return;
