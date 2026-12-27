@@ -1,5 +1,6 @@
 import {
   BufferGeometry,
+  Color,
   Float32BufferAttribute,
   Mesh,
   Object3D,
@@ -19,48 +20,81 @@ const VERT = `
 const FRAG = `
   varying vec2 vUv;
   uniform float uAlpha;
+  uniform vec3 uColor;
 
   void main() {
     float edge = smoothstep(0.0, 0.22, vUv.x) * smoothstep(1.0, 0.78, vUv.x);
     float core = smoothstep(0.35, 0.95, edge);
-    vec3 color = mix(vec3(0.45, 0.78, 1.0), vec3(1.0, 1.0, 1.0), core);
-    float alpha = edge * uAlpha;
+    vec3 pale = mix(uColor, vec3(1.0, 0.98, 0.86), 0.42);
+    vec3 color = mix(uColor * 0.82, pale, core);
+    float root = smoothstep(0.0, 0.34, vUv.y);
+    float alpha = edge * uAlpha * root;
     if (alpha < 0.02) discard;
     gl_FragColor = vec4(color, alpha);
   }
 `;
 
-/** Um raio: objeto próprio, com vida curta, fora do volume da nuvem. */
+/** Um raio atrás da nuvem: o começo fica coberto e só a ponta aparece. */
 export class CloudBolt {
+  static readonly standard = new Color('#9fd4ff');
+
   private readonly material: ShaderMaterial;
   private readonly mesh: Mesh;
   private age = 0;
+  private strength = 1;
   private readonly life = 0.22;
 
-  private constructor(material: ShaderMaterial, mesh: Mesh) {
+  private constructor(
+    material: ShaderMaterial,
+    mesh: Mesh,
+    readonly color: Color,
+  ) {
     this.material = material;
     this.mesh = mesh;
   }
 
-  static spawn(parent: Object3D, x: number, y: number): CloudBolt {
+  get glowX(): number {
+    return this.mesh.position.x;
+  }
+
+  get glowY(): number {
+    return this.mesh.position.y - 0.28;
+  }
+
+  get glow(): number {
+    return this.strength;
+  }
+
+  static spawn(parent: Object3D, x: number, y: number, color: Color = CloudBolt.standard): CloudBolt {
+    const tint = color.clone();
     const material = new ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      uniforms: { uAlpha: { value: 1 } },
+      uniforms: {
+        uAlpha: { value: 1 },
+        uColor: { value: tint.clone() },
+      },
       vertexShader: VERT,
       fragmentShader: FRAG,
     });
     const mesh = new Mesh(boltGeometry(), material);
-    mesh.position.set(x, y, 0.08);
+    mesh.position.set(x, y + 0.12, -0.04);
+    mesh.renderOrder = parent.renderOrder - 1;
     parent.add(mesh);
-    return new CloudBolt(material, mesh);
+    return new CloudBolt(material, mesh, tint);
+  }
+
+  setColor(color: Color): void {
+    this.color.copy(color);
+    (this.material.uniforms['uColor'].value as Color).copy(color);
   }
 
   tick(dt: number): boolean {
     this.age += dt;
     const fade = 1 - this.age / this.life;
     const flicker = this.age < 0.05 ? 1 : 0.42 + Math.abs(Math.sin(this.age * 95)) * 0.58;
-    this.material.uniforms['uAlpha'].value = Math.max(0, fade) * flicker;
+    this.strength = Math.max(0, fade) * flicker;
+    this.material.uniforms['uAlpha'].value = this.strength;
     if (this.age < this.life) {
       return true;
     }
@@ -76,18 +110,18 @@ export class CloudBolt {
 }
 
 function boltGeometry(): BufferGeometry {
-  const main = path(1.15, 6, 0.28);
-  const forkAt = main[3];
-  const fork = path(0.48, 3, 0.22).map(
-    (point) => new Vector2(forkAt.x + point.x + 0.08, forkAt.y + point.y),
+  const main = path(1.85, 7, 0.26);
+  const forkAt = main[5];
+  const fork = path(0.52, 3, 0.2).map(
+    (point) => new Vector2(forkAt.x + point.x + 0.06, forkAt.y + point.y),
   );
-  return ribbon([...main, ...fork], [main.length, fork.length], 0.055);
+  return ribbon([...main, ...fork], [main.length, fork.length], 0.05);
 }
 
 function path(length: number, segments: number, drift: number): Vector2[] {
-  const points = [new Vector2(0, 0.15)];
+  const points = [new Vector2(0, 0.08)];
   let x = 0;
-  let y = 0.15;
+  let y = 0.08;
   for (let index = 0; index < segments; index += 1) {
     x += (Math.random() - 0.5) * drift;
     y -= length / segments;

@@ -1,5 +1,6 @@
-import { Mesh, Object3D, PlaneGeometry } from 'three';
+import { Color, Mesh, Object3D, PlaneGeometry } from 'three';
 import { Cloud, CloudBand } from './cloud';
+import { CloudBolt } from './cloud-bolt';
 import { CloudChargeMode } from './cloud-charge';
 import { CloudColor } from './cloud-color';
 import { CloudShape } from './cloud-shape';
@@ -18,6 +19,7 @@ export type CreateCloudsOptions = {
   color?: CloudColor;
   scatter?: boolean;
   charge?: CloudChargeMode;
+  boltColor?: Color;
 };
 
 export type CloudBuild = {
@@ -30,6 +32,7 @@ export function createClouds(parent: Object3D, options: CreateCloudsOptions = {}
   const color = options.color ?? CloudColor.standard;
   const scatter = options.scatter ?? true;
   const charge = options.charge ?? 'off';
+  const boltColor = options.boltColor ?? CloudBolt.standard;
   const geometry = new PlaneGeometry(5.2, 4.2);
   const clouds = LAYOUTS.map((layout, index) => {
     const shape = CloudShape.catalog[index % CloudShape.catalog.length];
@@ -40,7 +43,15 @@ export function createClouds(parent: Object3D, options: CreateCloudsOptions = {}
     mesh.scale.setScalar(layout.scale);
     mesh.visible = layout.band === 'mid';
     parent.add(mesh);
-    return new Cloud(mesh, material, puffs, { ...layout, phase: index * 1.8 }, scatter, charge);
+    return new Cloud(
+      mesh,
+      material,
+      puffs,
+      { ...layout, phase: index * 1.8 },
+      scatter,
+      charge,
+      boltColor,
+    );
   });
   return { clouds, geometry };
 }

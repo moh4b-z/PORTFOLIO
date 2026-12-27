@@ -26,6 +26,9 @@ const FRAG = `
   uniform float uRadius[7];
   uniform vec3 uShade;
   uniform vec3 uLight;
+  uniform vec2 uGlowPos[2];
+  uniform float uGlowPower[2];
+  uniform vec3 uGlowColor;
 
   float blob(vec2 p, vec2 center, float radius) {
     float falloff = length(p - center) / radius;
@@ -41,7 +44,16 @@ const FRAG = `
     if (alpha < 0.02) discard;
 
     float lift = clamp(0.55 - vLocal.y * 0.35, 0.0, 1.0);
-    gl_FragColor = vec4(mix(uShade, uLight, lift), alpha * 0.92);
+    vec3 color = mix(uShade, uLight, lift);
+    float glow = 0.0;
+    for (int i = 0; i < 2; i++) {
+      vec2 delta = vLocal - uGlowPos[i];
+      glow += exp(-dot(delta, delta) * 7.2) * uGlowPower[i];
+    }
+    glow = clamp(glow, 0.0, 1.0);
+    color = mix(color, uGlowColor, smoothstep(0.04, 0.7, glow) * 0.82);
+    color += uGlowColor * glow * 0.08;
+    gl_FragColor = vec4(color, alpha);
   }
 `;
 
@@ -134,6 +146,9 @@ export class CloudShape {
         uRadius: { value: this.lobes.map((lobe) => lobe.radius) },
         uShade: { value: color.shade.clone() },
         uLight: { value: color.light.clone() },
+        uGlowPos: { value: [new Vector2(), new Vector2()] },
+        uGlowPower: { value: [0, 0] },
+        uGlowColor: { value: new Color('#9fd4ff') },
       },
       vertexShader: VERT,
       fragmentShader: FRAG,

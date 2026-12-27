@@ -1,4 +1,4 @@
-import { Color, Mesh, ShaderMaterial, Vector3 } from 'three';
+import { Color, Mesh, ShaderMaterial, Vector2, Vector3 } from 'three';
 import { CloudBody } from './cloud-body';
 import { CloudBolt } from './cloud-bolt';
 import { CloudCharge, CloudChargeMode } from './cloud-charge';
@@ -36,9 +36,13 @@ export class Cloud implements CloudBody {
     private readonly placement: CloudPlacement,
     scatter = true,
     charge: CloudChargeMode = 'off',
+    private boltColor: Color = CloudBolt.standard.clone(),
   ) {
     this.scatterEnabled = scatter;
     this.chargeState = new CloudCharge(charge);
+    this.boltColor = boltColor.clone();
+    (this.material.uniforms['uGlowColor'].value as Color).copy(this.boltColor);
+    this.mesh.renderOrder = 20 + Math.round(placement.z * 100);
     this.restShade.copy(this.material.uniforms['uShade'].value as Color);
     this.restLight.copy(this.material.uniforms['uLight'].value as Color);
   }
@@ -55,6 +59,14 @@ export class Cloud implements CloudBody {
 
   setCharge(mode: CloudChargeMode): void {
     this.chargeState.setMode(mode);
+  }
+
+  setBoltColor(color: Color): void {
+    this.boltColor.copy(color);
+    (this.material.uniforms['uGlowColor'].value as Color).copy(color);
+    for (const bolt of this.bolts) {
+      bolt.setColor(color);
+    }
   }
 
   setScatter(enabled: boolean): void {
@@ -113,12 +125,27 @@ export class Cloud implements CloudBody {
     this.applyChargeColor(step.level);
     if (step.strike && this.mesh.visible && this.bolts.length < 2) {
       const puff = this.puffs[Math.floor(Math.random() * this.puffs.length)];
-      this.bolts.push(CloudBolt.spawn(this.mesh, puff.center.x, puff.center.y));
+      this.bolts.push(CloudBolt.spawn(this.mesh, puff.center.x, puff.center.y, this.boltColor));
     }
     for (let index = this.bolts.length - 1; index >= 0; index -= 1) {
       if (!this.bolts[index].tick(dt)) {
         this.bolts.splice(index, 1);
       }
+    }
+    this.paintGlow();
+  }
+
+  private paintGlow(): void {
+    const positions = this.material.uniforms['uGlowPos'].value as Vector2[];
+    const powers = this.material.uniforms['uGlowPower'].value as number[];
+    for (let index = 0; index < 2; index += 1) {
+      const bolt = this.bolts[index];
+      if (!bolt) {
+        powers[index] = 0;
+        continue;
+      }
+      positions[index].set(bolt.glowX, bolt.glowY);
+      powers[index] = bolt.glow * 0.9;
     }
   }
 

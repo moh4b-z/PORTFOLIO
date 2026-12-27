@@ -19,8 +19,12 @@ export type CloudSceneOptions = {
   color?: CloudColor;
   scatter?: boolean;
   charge?: CloudChargeMode;
+  boltColor?: Color;
   text?: string;
   textScatter?: boolean;
+  textAlign?: 'center' | 'start';
+  textReform?: number;
+  clouds?: boolean;
 };
 
 /** Enquadra e anima as nuvens. A forma, a cor e o desmanche ficam em cada nuvem. */
@@ -45,23 +49,41 @@ export class CloudScene {
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.camera.position.set(0, 0.12, 9);
     const color = options.color ?? CloudColor.standard;
-    const build = createClouds(this.scene, {
+    if (options.clouds ?? true) {
+      const build = createClouds(this.scene, {
+        color,
+        scatter: options.scatter ?? true,
+        charge: options.charge ?? 'off',
+        boltColor: options.boltColor,
+      });
+      this.clouds = build.clouds;
+      this.geometry = build.geometry;
+    } else {
+      this.clouds = [];
+      this.geometry = new PlaneGeometry(1, 1);
+    }
+    const text = this.readText(
+      options.text ?? '',
+      options.textScatter ?? true,
       color,
-      scatter: options.scatter ?? true,
-      charge: options.charge ?? 'off',
-    });
-    this.clouds = build.clouds;
-    this.geometry = build.geometry;
-    const text = this.readText(options.text ?? '', options.textScatter ?? true, color);
+      options.textAlign ?? 'center',
+      options.textReform ?? 1,
+    );
     if (text) {
       this.clouds.push(text);
     }
   }
 
   /** O texto entra na mesma animação, mas um erro ao desenhá-lo não apaga as nuvens. */
-  private readText(text: string, scatter: boolean, color: CloudColor): CloudText | null {
+  private readText(
+    text: string,
+    scatter: boolean,
+    color: CloudColor,
+    align: 'center' | 'start',
+    reformDelay: number,
+  ): CloudText | null {
     try {
-      return CloudText.create(this.scene, text, scatter, color);
+      return CloudText.create(this.scene, text, scatter, color, align, reformDelay);
     } catch {
       return null;
     }
@@ -77,10 +99,15 @@ export class CloudScene {
     const zForWidth = 2.55 / tan / aspect;
     this.camera.position.z = Math.max(zForHeight, zForWidth);
     const halfHeight = this.camera.position.z * tan;
+    const halfWidth = halfHeight * aspect;
     const tall = halfHeight > 1.85;
     const offset = tall ? halfHeight * 0.4 : 0;
     for (const cloud of this.clouds) {
       cloud.place(tall, offset);
+      if (cloud instanceof CloudText) {
+        const textHalfHeight = (this.camera.position.z - 0.55) * tan;
+        cloud.frame(textHalfHeight * aspect, textHalfHeight);
+      }
     }
     this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 2));
     this.renderer.setSize(width, height, false);
@@ -100,6 +127,15 @@ export class CloudScene {
         continue;
       }
       cloud.setScatter(enabled);
+    }
+  }
+
+  /** Atualiza, em segundos, o tempo para a letra voltar a ficar sólida. */
+  setTextReform(seconds: number): void {
+    for (const cloud of this.clouds) {
+      if (cloud instanceof CloudText) {
+        cloud.setReformDelay(seconds);
+      }
     }
   }
 

@@ -7,6 +7,8 @@ import {
   input,
   viewChild,
 } from '@angular/core';
+import { Color } from 'three';
+import { CloudBolt } from '../../scene/cloud/cloud-bolt';
 import { CloudChargeMode } from '../../scene/cloud/cloud-charge';
 import { CloudColor } from '../../scene/cloud/cloud-color';
 import { CloudScene } from '../../scene/cloud-scene';
@@ -36,10 +38,27 @@ export class CloudField {
    * auto escurece e solta raios sozinha.
    */
   readonly charge = input<CloudChargeMode>('off');
-  /** Texto que entra com a cor e a borda da nuvem. Vazio não desenha nada. */
+  /** Cor do raio. O brilho local da nuvem usa a mesma cor. */
+  readonly boltColor = input(CloudBolt.standard.getHexString());
+  /**
+   * Texto desenhado como letras de nuvem. Vazio não desenha nada.
+   * Uma quebra de linha separa as linhas, por exemplo Mohammad e Salim.
+   */
   readonly text = input('');
-  /** Se o texto se desmancha no mouse. Independente das nuvens de fundo. */
+  /**
+   * Ligado, o mouse parte as letras em pedaços de fumaça.
+   * Desligado, as letras ficam inteiras. Não mexe nas nuvens de fundo.
+   */
   readonly textScatter = input(true);
+  /** center no meio do campo. start alinha o texto à esquerda, como o título. */
+  readonly textAlign = input<'center' | 'start'>('center');
+  /**
+   * Segundos para a letra voltar a ficar sólida depois do mouse.
+   * O objeto aceita outro valor depois, com setTextReform.
+   */
+  readonly textReform = input(1);
+  /** Desligado, o campo desenha só o texto, sem as nuvens de fundo. */
+  readonly clouds = input(true);
   /** Sem valor, a nuvem usa o azul claro padrão. */
   readonly shade = input(CloudColor.standard.shadeHex);
   readonly light = input(CloudColor.standard.lightHex);
@@ -60,12 +79,27 @@ export class CloudField {
   };
   private readonly onLeave = () => this.scene?.clearPointer();
 
+  private alive = true;
+
   constructor() {
     afterNextRender(() => this.mount());
     this.destroyRef.onDestroy(() => this.unmount());
   }
 
   private mount(): void {
+    const fonts = this.host.nativeElement.ownerDocument.fonts;
+    if (this.text() && fonts) {
+      void fonts.ready.then(() => {
+        if (this.alive) {
+          this.startScene();
+        }
+      });
+      return;
+    }
+    this.startScene();
+  }
+
+  private startScene(): void {
     const view = this.host.nativeElement.ownerDocument.defaultView;
     const reduced = view?.matchMedia('(prefers-reduced-motion: reduce)').matches ?? false;
     try {
@@ -74,8 +108,12 @@ export class CloudField {
         color: new CloudColor(this.shade(), this.light()),
         scatter: this.scatter(),
         charge: this.charge(),
+        boltColor: new Color(`#${this.boltColor().replace('#', '')}`),
         text: this.text(),
         textScatter: this.textScatter(),
+        textAlign: this.textAlign(),
+        textReform: this.textReform(),
+        clouds: this.clouds(),
       });
     } catch {
       return;
@@ -91,9 +129,17 @@ export class CloudField {
     this.host.nativeElement.addEventListener('pointermove', this.onMove);
     this.host.nativeElement.addEventListener('pointerleave', this.onLeave);
     this.scene.start();
+    this.host.nativeElement.classList.add('is-ready');
+  }
+
+  /** Manda um novo tempo, em segundos, para a letra voltar a ficar sólida. */
+  setTextReform(seconds: number): void {
+    this.scene?.setTextReform(seconds);
   }
 
   private unmount(): void {
+    this.alive = false;
+    this.host.nativeElement.classList.remove('is-ready');
     this.host.nativeElement.removeEventListener('pointermove', this.onMove);
     this.host.nativeElement.removeEventListener('pointerleave', this.onLeave);
     this.observer?.disconnect();

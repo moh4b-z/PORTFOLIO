@@ -64,7 +64,7 @@
         <div class="hero-main">
           <div class="hero-top">
             <div class="portrait">
-              <app-cloud-field />
+              <app-cloud-field charge="touch" boltColor="#FFF900" />
             </div>
             <div class="hero-copy">
               <p class="kicker">{{ profile.location }}</p>
@@ -74,9 +74,20 @@
           </div>
 
           <h1 class="name">
-            {{ profile.givenName }}
-            <span class="name-line">{{ profile.surname }}</span>
+            <span class="name-live">
+              {{ profile.givenName }}
+              <span class="name-line">{{ profile.surname }}</span>
+            </span>
             <span class="sr-only"> {{ profile.familyName }}</span>
+            <app-cloud-field
+              class="name-cloud"
+              [clouds]="false"
+              [scatter]="false"
+              charge="off"
+              textAlign="start"
+              [textReform]="1"
+              [text]="profile.givenName + '\n' + profile.surname"
+            />
           </h1>
           <ul class="name-socials">
             @for (social of profile.socials; track social.href) {
@@ -116,7 +127,7 @@
         @for (block of profile.about; track block.index) {
           @if (block.index === '03') {
             <div class="about-panel">
-              <app-cloud-field />
+              <app-cloud-field charge="touch" boltColor="#FFF900" />
             </div>
           }
           <article class="about-block" [attr.data-index]="block.index">
@@ -235,7 +246,7 @@
           </li>
         }
         <li class="stone stone-mark">
-          <app-cloud-field />
+          <app-cloud-field charge="touch" boltColor="#FFF900" />
         </li>
       </ol>
     </section>
